@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>{{seo.title}}</title>
+    <meta name="description" content="{{seo.description}}">
+    <meta name="keywords" content="{{seo.keywords}}">
+    <link rel="canonical" href="{{seo.canonicalUrl}}">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="{{seo.ogTitle}}">
+    <meta property="og:description" content="{{seo.ogDescription}}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{seo.ogUrl}}">
+    <meta property="og:image" content="{{seo.ogImage}}">
+    <meta property="og:site_name" content="{{site.name}}">
+    
+    <!-- Twitter Card Tags -->
+    <meta name="twitter:card" content="{{seo.twitterCard}}">
+    <meta name="twitter:title" content="{{seo.twitterTitle}}">
+    <meta name="twitter:description" content="{{seo.twitterDescription}}">
+    <meta name="twitter:image" content="{{seo.twitterImage}}">
+    <meta name="twitter:site" content="{{site.twitterHandle}}">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {{{seo.structuredData}}}
+    </script>
+    
+    <!-- Favicon and App Icons -->
+    <link rel="icon" type="image/x-icon" href="{{cdnUrl 'favicon.ico'}}">
+    <link rel="apple-touch-icon" href="{{cdnUrl 'icons/apple-touch-icon.png'}}">
+    <link rel="manifest" href="{{cdnUrl 'manifest.json'}}">
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://{{site.cdnDomain}}">
+    <link rel="dns-prefetch" href="https://{{site.cdnDomain}}">
+    
+    <!-- Critical CSS (inline for performance) -->
+    <style>
+        /* Critical CSS for above-the-fold content */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 4rem 0;
+            text-align: center;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .featured-section {
+            padding: 3rem 0;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #333;
+        }
+        
+        .featured-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .featured-main .article-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            height: 400px;
+        }
+        
+        .article-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .article-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+        
+        .article-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .article-content {
+            padding: 1.5rem;
+        }
+        
+        .article-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        
+        .article-title a {
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .article-title a:hover {
+            color: #ff6b35;
+        }
+        
+        .article-excerpt {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .category-tag {
+            background: #ff6b35;
+            color: #fff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2rem; }
+            .featured-grid { grid-template-columns: 1fr; }
+            .featured-main .article-card { grid-template-columns: 1fr; height: auto; }
+            .article-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    
+    <!-- Load non-critical CSS asynchronously -->
+    <link rel="preload" href="{{cdnUrl 'css/main.css'}}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{cdnUrl 'css/main.css'}}"></noscript>
+</head>
+<body>
+    {{>header}}
+    
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <h1 class="hero-title">{{site.name}}</h1>
+                <p class="hero-subtitle">{{site.description}}</p>
+                
+                <!-- Quick Category Links -->
+                <div class="hero-categories">
+                    <a href="{{siteUrl 'mobile-gaming'}}" class="hero-category-link">Mobile Gaming</a>
+                    <a href="{{siteUrl 'pc-gaming'}}" class="hero-category-link">PC Gaming</a>
+                    <a href="{{siteUrl 'console-gaming'}}" class="hero-category-link">Console Gaming</a>
+                    <a href="{{siteUrl 'esports'}}" class="hero-category-link">Esports</a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Featured Articles Section -->
+        {{#if featuredArticles}}
+        <section class="featured-section">
+            <div class="container">
+                <h2 class="section-title">Featured Stories</h2>
+                
+                <div class="featured-grid">
+                    <!-- Main Featured Article -->
+                    <div class="featured-main">
+                        {{#with featuredArticles.[0]}}
+                        <article class="article-card featured-card">
+                            {{#if featuredImage}}
+                            <div class="article-image-container">
+                                <img src="{{featuredImage.optimizedUrl}}" 
+                                     alt="{{featuredImage.alt}}"
+                                     class="article-image"
+                                     loading="eager">
+                            </div>
+                            {{/if}}
+                            
+                            <div class="article-content">
+                                <span class="category-tag">{{categoryDisplayName category}}</span>
+                                <h3 class="article-title">
+                                    <a href="{{articleUrl category id slug}}">{{title}}</a>
+                                </h3>
+                                <p class="article-excerpt">{{truncate (excerpt || content) 150}}</p>
+                                <div class="article-meta">
+                                    <span class="article-date">{{formatDate publishedAt 'short'}}</span>
+                                    <span class="reading-time">{{readingTime content}}</span>
+                                </div>
+                            </div>
+                        </article>
+                        {{/with}}
+                    </div>
+                    
+                    <!-- Secondary Featured Articles -->
+                    <div class="featured-secondary">
+                        {{#each (slice featuredArticles 1 4)}}
+                        <article class="article-card secondary-card">
+                            {{#if featuredImage}}
+                            <img src="{{featuredImage.thumbnailUrl}}" 
+                                 alt="{{featuredImage.alt}}"
+                                 class="article-image small"
+                                 loading="lazy">
+                            {{/if}}
+                            
+                            <div class="article-content">
+                                <span class="category-tag">{{categoryDisplayName category}}</span>
+                                <h4 class="article-title">
+                                    <a href="{{articleUrl category id slug}}">{{title}}</a>
+                                </h4>
+                                <div class="article-meta">
+                                    <span class="article-date">{{formatDate publishedAt 'short'}}</span>
+                                </div>
+                            </div>
+                        </article>
+                        {{/each}}
+                    </div>
+                </div>
+            </div>
+        </section>
+        {{/if}}
+        
+        <!-- Recent Articles Section -->
+        {{#if recentArticles}}
+        <section class="recent-section">
+            <div class="container">
+                <h2 class="section-title">Latest Gaming News</h2>
+                
+                <div class="article-grid">
+                    {{#each recentArticles}}
+                    <article class="article-card">
+                        {{#if featuredImage}}
+                        <img src="{{featuredImage.optimizedUrl}}" 
+                             alt="{{featuredImage.alt}}"
+                             class="article-image"
+                             loading="lazy">
+                        {{/if}}
+                        
+                        <div class="article-content">
+                            <span class="category-tag">{{categoryDisplayName category}}</span>
+                            <h3 class="article-title">
+                                <a href="{{articleUrl category id slug}}">{{title}}</a>
+                            </h3>
+                            <p class="article-excerpt">{{truncate (excerpt || content) 120}}</p>
+                            <div class="article-meta">
+                                <span class="article-date">{{formatDate publishedAt 'short'}}</span>
+                                <span class="reading-time">{{readingTime content}}</span>
+                            </div>
+                        </div>
+                    </article>
+                    {{/each}}
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="load-more-section">
+                    <button id="loadMoreBtn" class="load-more-btn">Load More Articles</button>
+                </div>
+            </div>
+        </section>
+        {{/if}}
+        
+        <!-- Gaming Categories Section -->
+        <section class="categories-section">
+            <div class="container">
+                <h2 class="section-title">Explore Gaming Categories</h2>
+                
+                <div class="categories-grid">
+                    <div class="category-card">
+                        <h3><a href="{{siteUrl 'mobile-gaming'}}">Mobile Gaming</a></h3>
+                        <p>Latest mobile games, reviews, and industry news</p>
+                    </div>
+                    <div class="category-card">
+                        <h3><a href="{{siteUrl 'pc-gaming'}}">PC Gaming</a></h3>
+                        <p>PC game reviews, hardware guides, and gaming tips</p>
+                    </div>
+                    <div class="category-card">
+                        <h3><a href="{{siteUrl 'console-gaming'}}">Console Gaming</a></h3>
+                        <p>PlayStation, Xbox, Nintendo, and console news</p>
+                    </div>
+                    <div class="category-card">
+                        <h3><a href="{{siteUrl 'esports'}}">Esports</a></h3>
+                        <p>Competitive gaming, tournaments, and player news</p>
+                    </div>
+                    <div class="category-card">
+                        <h3><a href="{{siteUrl 'reviews'}}">Game Reviews</a></h3>
+                        <p>In-depth reviews of the latest games</p>
+                    </div>
+                    <div class="category-card">
+                        <h3><a href="{{siteUrl 'hardware'}}">Gaming Hardware</a></h3>
+                        <p>Gaming PCs, peripherals, and hardware reviews</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    {{>footer}}
+    
+    <!-- Load More Articles Script -->
+    <script>
+        let currentPage = 1;
+        const articlesPerPage = 12;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', loadMoreArticles);
+            }
+        });
+        
+        async function loadMoreArticles() {
+            try {
+                const loadMoreBtn = document.getElementById('loadMoreBtn');
+                loadMoreBtn.textContent = 'Loading...';
+                loadMoreBtn.disabled = true;
+                
+                const response = await fetch(`https://{{site.cdnDomain}}/api/articles/recent.json?page=${currentPage + 1}&limit=${articlesPerPage}`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load articles');
+                }
+                
+                const data = await response.json();
+                
+                if (data.articles && data.articles.length > 0) {
+                    const articleGrid = document.querySelector('.article-grid');
+                    
+                    data.articles.forEach(article => {
+                        const articleElement = createArticleElement(article);
+                        articleGrid.appendChild(articleElement);
+                    });
+                    
+                    currentPage++;
+                    
+                    // Hide load more button if no more articles
+                    if (data.articles.length < articlesPerPage) {
+                        loadMoreBtn.style.display = 'none';
+                    }
+                } else {
+                    loadMoreBtn.style.display = 'none';
+                }
+                
+                loadMoreBtn.textContent = 'Load More Articles';
+                loadMoreBtn.disabled = false;
+                
+            } catch (error) {
+                console.error('Error loading more articles:', error);
+                const loadMoreBtn = document.getElementById('loadMoreBtn');
+                loadMoreBtn.textContent = 'Error loading articles';
+                loadMoreBtn.disabled = false;
+            }
+        }
+        
+        function createArticleElement(article) {
+            const articleCard = document.createElement('article');
+            articleCard.className = 'article-card';
+            
+            articleCard.innerHTML = `
+                ${article.featuredImage ? `
+                    <img src="${article.featuredImage.optimizedUrl}" 
+                         alt="${article.featuredImage.alt}"
+                         class="article-image"
+                         loading="lazy">
+                ` : ''}
+                <div class="article-content">
+                    <span class="category-tag">${article.categoryDisplayName}</span>
+                    <h3 class="article-title">
+                        <a href="${article.url}">${article.title}</a>
+                    </h3>
+                    <p class="article-excerpt">${article.excerpt || ''}</p>
+                    <div class="article-meta">
+                        <span class="article-date">${new Date(article.publishedAt).toLocaleDateString()}</span>
+                        <span class="reading-time">${article.readingTime}</span>
+                    </div>
+                </div>
+            `;
+            
+            return articleCard;
+        }
+    </script>
+</body>
+</html>

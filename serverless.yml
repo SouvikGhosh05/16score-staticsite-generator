@@ -1,0 +1,280 @@
+# "org" ensures this Service is used with the correct Serverless Framework Access Key.
+org: souvikghosh05
+service: sixteenscore-static-generator
+
+frameworkVersion: '>=4.0.0'
+
+# Load environment variables from .env file
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: ${env:AWS_REGION}
+  stage: dev
+  timeout: ${env:LAMBDA_TIMEOUT}
+  memorySize: ${env:LAMBDA_MEMORY}
+  versionFunctions: false
+  # Add tracing for better observability
+  tracing:
+    lambda: true
+    apiGateway: true
+  # Add architecture specification for cost optimization
+  architecture: arm64
+  # Add tags at provider level for all resources
+  tags:
+    Project: ${env:PROJECT_NAME}
+    Environment: dev
+    ManagedBy: serverless
+  
+  environment:
+    # Environment Configuration
+    STAGE: ${env:STAGE}
+    NODE_ENV: ${env:NODE_ENV}
+    LOG_LEVEL: ${env:LOG_LEVEL}
+
+    # DynamoDB Configuration
+    DYNAMO_TABLE: ${env:DYNAMO_TABLE}
+    DYNAMO_REGION: ${env:DYNAMO_REGION}
+
+    # S3 Configuration
+    S3_BUCKET_STATIC: ${env:S3_BUCKET_STATIC}
+    S3_REGION: ${env:S3_REGION}
+
+    # CDN Configuration
+    CDN_DOMAIN: ${env:CDN_DOMAIN}
+    SITE_DOMAIN: ${env:SITE_DOMAIN}
+    CLOUDFRONT_DISTRIBUTION_ID: ${env:CLOUDFRONT_DISTRIBUTION_ID}
+
+    # Site Configuration
+    SITE_NAME: ${env:SITE_NAME}
+    SITE_DESCRIPTION: ${env:SITE_DESCRIPTION}
+    SITE_LOGO_URL: ${env:SITE_LOGO_URL}
+    TWITTER_HANDLE: ${env:TWITTER_HANDLE}
+    DEFAULT_META_TITLE_SUFFIX: ${env:DEFAULT_META_TITLE_SUFFIX}
+    DEFAULT_KEYWORDS: ${env:DEFAULT_KEYWORDS}
+
+  iam:
+    role:
+      statements:
+        # DynamoDB permissions
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:UpdateItem
+          Resource:
+            - arn:aws:dynamodb:${env:DYNAMO_REGION}:*:table/${env:DYNAMO_TABLE}
+            - arn:aws:dynamodb:${env:DYNAMO_REGION}:*:table/${env:DYNAMO_TABLE}/index/*
+        
+        # S3 permissions for static HTML files
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:PutObjectAcl
+            - s3:DeleteObject
+            - s3:GetObject
+          Resource:
+            - arn:aws:s3:::${env:S3_BUCKET_STATIC}/*
+        
+        # CloudFront cache invalidation
+        - Effect: Allow
+          Action:
+            - cloudfront:CreateInvalidation
+          Resource: '*'
+
+functions:
+  staticGenerator:
+    handler: dist/handlers/staticGenerator.handler
+    description: Generate static HTML with timestamp-based status detection for 16Score articles
+    events:
+      - http:
+          path: generate
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+            methods:
+              - POST
+              - OPTIONS
+    environment:
+      FUNCTION_NAME: staticGenerator
+    # Ensure Lambda uses the log group we created
+    dependsOn:
+      - StaticGeneratorLogGroup
+
+resources:
+  Resources:
+    # CloudWatch Log Group for Lambda (create before Lambda to ensure retention)
+    StaticGeneratorLogGroup:
+      Type: AWS::Logs::LogGroup
+      Properties:
+        LogGroupName: /aws/lambda/sixteenscore-static-generator-dev-staticGenerator
+        RetentionInDays: 14
+
+    # DynamoDB Table for Articles with Version Control
+    ArticlesTable:
+      Type: AWS::DynamoDB::Table
+      # Add DeletionPolicy to protect stateful resources
+      DeletionPolicy: Retain
+      Properties:
+        TableName: ${env:DYNAMO_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: N
+          - AttributeName: category
+            AttributeType: S
+          - AttributeName: updatedAt
+            AttributeType: S
+          - AttributeName: publishedAt
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: CategoryUpdatedIndex
+            KeySchema:
+              - AttributeName: category
+                KeyType: HASH
+              - AttributeName: updatedAt
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+          - IndexName: PublishedAtIndex
+            KeySchema:
+              - AttributeName: category
+                KeyType: HASH
+              - AttributeName: publishedAt
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+        StreamSpecification:
+          StreamViewType: NEW_AND_OLD_IMAGES
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        Tags:
+          - Key: Project
+            Value: ${env:PROJECT_NAME}
+          - Key: Environment
+            Value: ${env:STAGE}
+          - Key: ManagedBy
+            Value: serverless
+
+    # S3 Bucket for Static HTML Files
+    StaticFilesBucket:
+      Type: AWS::S3::Bucket
+      # Add DeletionPolicy to protect stateful resources
+      DeletionPolicy: Retain
+      Properties:
+        BucketName: ${env:S3_BUCKET_STATIC}
+        VersioningConfiguration:
+          Status: Enabled
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: false
+          BlockPublicPolicy: false
+          IgnorePublicAcls: false
+          RestrictPublicBuckets: false
+        WebsiteConfiguration:
+          IndexDocument: index.html
+          ErrorDocument: 404.html
+        CorsConfiguration:
+          CorsRules:
+            - AllowedHeaders: ['*']
+              AllowedMethods: [GET, PUT, POST, DELETE]
+              AllowedOrigins: ['*']
+              MaxAge: 3000
+        # Add lifecycle configuration for cost optimization
+        LifecycleConfiguration:
+          Rules:
+            - Id: DeleteOldVersions
+              NoncurrentVersionExpirationInDays: 30
+              Status: Enabled
+
+    # Bucket Policy for Public Read Access
+    StaticFilesBucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      Properties:
+        Bucket: !Ref StaticFilesBucket
+        PolicyDocument:
+          Statement:
+            - Effect: Allow
+              Principal: '*'
+              Action: 's3:GetObject'
+              Resource: !Sub '${StaticFilesBucket.Arn}/*'
+
+  # Stack Outputs for reference
+  Outputs:
+    ApiGatewayUrl:
+      Description: API Gateway endpoint URL for Lambda function
+      Value:
+        Fn::Sub: https://${ApiGatewayRestApi}.execute-api.${AWS::Region}.amazonaws.com/dev
+      Export:
+        Name: ${self:service}-dev-ApiUrl
+
+    DynamoTableName:
+      Description: DynamoDB table name
+      Value: !Ref ArticlesTable
+      Export:
+        Name: ${self:service}-dev-DynamoTable
+
+    S3BucketName:
+      Description: S3 bucket for static HTML files
+      Value: !Ref StaticFilesBucket
+      Export:
+        Name: ${self:service}-dev-S3Bucket
+
+    S3BucketWebsiteUrl:
+      Description: S3 static website URL
+      Value: !GetAtt StaticFilesBucket.WebsiteURL
+      Export:
+        Name: ${self:service}-dev-S3WebsiteUrl
+
+plugins:
+  - serverless-offline
+
+custom:
+  # Serverless Offline Configuration
+  serverless-offline:
+    httpPort: ${env:OFFLINE_PORT}
+    host: ${env:OFFLINE_HOST}
+
+package:
+  patterns:
+    # Include essential files for deployment
+    - 'dist/**'
+    - 'package.json'
+
+    # Exclude non-essential files for minimal package size
+    - '!src/**'           # Raw TypeScript source (not needed, dist/ has compiled)
+    - '!scripts/**'       # Test and build scripts
+    - '!tests/**'         # Test files
+    - '!test-data/**'     # Test data scripts
+    - '!dotnet-project/**' # .NET project files
+    - '!*.test.*'         # Test files
+    - '!*.spec.*'         # Spec files
+    - '!jest.config.*'    # Jest configuration
+    - '!tsconfig.json'    # TypeScript config
+    - '!webpack.config.*' # Webpack config
+    - '!*.md'             # Documentation files
+    - '!.env*'            # Environment files
+    - '!.git*'            # Git files
+    - '!.vscode/**'       # VS Code settings
+    - '!.idea/**'         # IntelliJ settings
+    - '!coverage/**'      # Test coverage reports
+    - '!*.log'            # Log files
+    - '!tmp/**'           # Temporary files
+    - '!build/**'         # Build artifacts (if any)
+    - '!terraform/**'     # Terraform configuration files
+    - '!cloudformation/**' # CloudFormation templates
+    - '!generated-sites/**' # Downloaded/generated site content
+    - '!.terraform/**'    # Terraform state and modules
+    - '!populate-test-data.sh' # Test script
+    - '!TESTING_GUIDE.md'     # Documentation
+  individually: false     # Package all functions together for shared dependencies

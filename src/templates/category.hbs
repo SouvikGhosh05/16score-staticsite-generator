@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>{{seo.title}}</title>
+    <meta name="description" content="{{seo.description}}">
+    <meta name="keywords" content="{{seo.keywords}}">
+    <link rel="canonical" href="{{seo.canonicalUrl}}">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="{{seo.ogTitle}}">
+    <meta property="og:description" content="{{seo.ogDescription}}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{seo.ogUrl}}">
+    <meta property="og:image" content="{{seo.ogImage}}">
+    <meta property="og:site_name" content="{{site.name}}">
+    
+    <!-- Twitter Card Tags -->
+    <meta name="twitter:card" content="{{seo.twitterCard}}">
+    <meta name="twitter:title" content="{{seo.twitterTitle}}">
+    <meta name="twitter:description" content="{{seo.twitterDescription}}">
+    <meta name="twitter:image" content="{{seo.twitterImage}}">
+    <meta name="twitter:site" content="{{site.twitterHandle}}">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {{{seo.structuredData}}}
+    </script>
+    
+    <!-- Favicon and App Icons -->
+    <link rel="icon" type="image/x-icon" href="{{cdnUrl 'favicon.ico'}}">
+    <link rel="apple-touch-icon" href="{{cdnUrl 'icons/apple-touch-icon.png'}}">
+    <link rel="manifest" href="{{cdnUrl 'manifest.json'}}">
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://{{site.cdnDomain}}">
+    <link rel="dns-prefetch" href="https://{{site.cdnDomain}}">
+    
+    <!-- Critical CSS (inline for performance) -->
+    <style>
+        /* Critical CSS for above-the-fold content */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .category-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 3rem 0;
+            text-align: center;
+        }
+        
+        .category-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .category-description {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+        
+        .category-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 0.9rem;
+        }
+        
+        .articles-section {
+            padding: 3rem 0;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            color: #333;
+        }
+        
+        .sort-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .sort-select {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: #fff;
+        }
+        
+        .article-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .article-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+        
+        .article-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .article-content {
+            padding: 1.5rem;
+        }
+        
+        .article-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        
+        .article-title a {
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .article-title a:hover {
+            color: #ff6b35;
+        }
+        
+        .article-excerpt {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .load-more-btn {
+            display: block;
+            margin: 3rem auto;
+            padding: 1rem 2rem;
+            background: #ff6b35;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .load-more-btn:hover {
+            background: #e55a2b;
+        }
+        
+        .load-more-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 0;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .category-title { font-size: 2rem; }
+            .category-stats { flex-direction: column; gap: 0.5rem; }
+            .section-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+            .article-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    
+    <!-- Load non-critical CSS asynchronously -->
+    <link rel="preload" href="{{cdnUrl 'css/main.css'}}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{cdnUrl 'css/main.css'}}"></noscript>
+</head>
+<body>
+    {{>header}}
+    
+    <main>
+        <!-- Category Header -->
+        <section class="category-header">
+            <div class="container">
+                <div class="breadcrumbs">
+                    <a href="{{siteUrl}}">Home</a>
+                    <span>›</span>
+                    <span>{{categoryTitle}}</span>
+                </div>
+                
+                <h1 class="category-title">{{categoryTitle}}</h1>
+                <p class="category-description">{{seo.description}}</p>
+                
+                <div class="category-stats">
+                    <span>{{articles.length}} Articles</span>
+                    <span>Updated {{formatDate meta.generatedAt 'short'}}</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Articles Section -->
+        <section class="articles-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Latest {{categoryTitle}} Articles</h2>
+                    
+                    <div class="sort-controls">
+                        <label for="sortSelect">Sort by:</label>
+                        <select id="sortSelect" class="sort-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="title">Title A-Z</option>
+                            <option value="popular">Most Popular</option>
+                        </select>
+                    </div>
+                </div>
+                
+                {{#if articles}}
+                <div class="article-grid" id="articleGrid">
+                    {{#each articles}}
+                    <article class="article-card" data-date="{{publishedAt}}" data-title="{{title}}">
+                        {{#if featuredImage}}
+                        <img src="{{featuredImage.optimizedUrl}}" 
+                             alt="{{featuredImage.alt}}"
+                             class="article-image"
+                             loading="{{#ifEquals @index 0}}eager{{else}}lazy{{/ifEquals}}">
+                        {{/if}}
+                        
+                        <div class="article-content">
+                            <h3 class="article-title">
+                                <a href="{{articleUrl category id slug}}">{{title}}</a>
+                            </h3>
+                            <p class="article-excerpt">{{truncate (excerpt || content) 120}}</p>
+                            <div class="article-meta">
+                                <span class="article-date">{{formatDate publishedAt 'short'}}</span>
+                                <span class="reading-time">{{readingTime content}}</span>
+                            </div>
+                        </div>
+                    </article>
+                    {{/each}}
+                </div>
+                
+                <!-- Load More Button -->
+                <button id="loadMoreBtn" class="load-more-btn" style="display: none;">
+                    Load More Articles
+                </button>
+                {{else}}
+                <div class="empty-state">
+                    <h3>No articles found in {{categoryTitle}}</h3>
+                    <p>Check back soon for the latest {{categoryTitle.toLowerCase}} news and updates.</p>
+                    <a href="{{siteUrl}}" class="back-home">← Return to Homepage</a>
+                </div>
+                {{/if}}
+            </div>
+        </section>
+        
+        <!-- Related Categories Section -->
+        <section class="related-categories">
+            <div class="container">
+                <h3>Explore More Gaming Categories</h3>
+                
+                <div class="related-grid">
+                    {{#unless (ifEquals category 'mobile-gaming')}}
+                    <div class="related-category">
+                        <h4><a href="{{siteUrl 'mobile-gaming'}}">Mobile Gaming</a></h4>
+                        <p>Latest mobile games and industry news</p>
+                    </div>
+                    {{/unless}}
+                    
+                    {{#unless (ifEquals category 'pc-gaming')}}
+                    <div class="related-category">
+                        <h4><a href="{{siteUrl 'pc-gaming'}}">PC Gaming</a></h4>
+                        <p>PC game reviews and hardware guides</p>
+                    </div>
+                    {{/unless}}
+                    
+                    {{#unless (ifEquals category 'console-gaming')}}
+                    <div class="related-category">
+                        <h4><a href="{{siteUrl 'console-gaming'}}">Console Gaming</a></h4>
+                        <p>PlayStation, Xbox, and Nintendo news</p>
+                    </div>
+                    {{/unless}}
+                    
+                    {{#unless (ifEquals category 'esports')}}
+                    <div class="related-category">
+                        <h4><a href="{{siteUrl 'esports'}}">Esports</a></h4>
+                        <p>Competitive gaming and tournaments</p>
+                    </div>
+                    {{/unless}}
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    {{>footer}}
+    
+    <!-- Category Page Scripts -->
+    <script>
+        let currentPage = 1;
+        const articlesPerPage = 12;
+        const category = '{{category}}';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const sortSelect = document.getElementById('sortSelect');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            
+            if (sortSelect) {
+                sortSelect.addEventListener('change', sortArticles);
+            }
+            
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', loadMoreArticles);
+                // Show load more button if there are many articles
+                if (document.querySelectorAll('.article-card').length >= articlesPerPage) {
+                    loadMoreBtn.style.display = 'block';
+                }
+            }
+        });
+        
+        function sortArticles() {
+            const sortValue = document.getElementById('sortSelect').value;
+            const articleGrid = document.getElementById('articleGrid');
+            const articles = Array.from(articleGrid.children);
+            
+            articles.sort((a, b) => {
+                switch (sortValue) {
+                    case 'newest':
+                        return new Date(b.dataset.date) - new Date(a.dataset.date);
+                    case 'oldest':
+                        return new Date(a.dataset.date) - new Date(b.dataset.date);
+                    case 'title':
+                        return a.dataset.title.localeCompare(b.dataset.title);
+                    case 'popular':
+                        // For now, same as newest. Could implement view counts later
+                        return new Date(b.dataset.date) - new Date(a.dataset.date);
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Clear and re-append sorted articles
+            articleGrid.innerHTML = '';
+            articles.forEach(article => articleGrid.appendChild(article));
+        }
+        
+        async function loadMoreArticles() {
+            try {
+                const loadMoreBtn = document.getElementById('loadMoreBtn');
+                loadMoreBtn.textContent = 'Loading...';
+                loadMoreBtn.disabled = true;
+                
+                const response = await fetch(`https://{{site.cdnDomain}}/api/articles/${category}.json?page=${currentPage + 1}&limit=${articlesPerPage}`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load articles');
+                }
+                
+                const data = await response.json();
+                
+                if (data.articles && data.articles.length > 0) {
+                    const articleGrid = document.getElementById('articleGrid');
+                    
+                    data.articles.forEach(article => {
+                        const articleElement = createArticleElement(article);
+                        articleGrid.appendChild(articleElement);
+                    });
+                    
+                    currentPage++;
+                    
+                    // Hide load more button if no more articles
+                    if (data.articles.length < articlesPerPage) {
+                        loadMoreBtn.style.display = 'none';
+                    }
+                } else {
+                    loadMoreBtn.style.display = 'none';
+                }
+                
+                loadMoreBtn.textContent = 'Load More Articles';
+                loadMoreBtn.disabled = false;
+                
+            } catch (error) {
+                console.error('Error loading more articles:', error);
+                const loadMoreBtn = document.getElementById('loadMoreBtn');
+                loadMoreBtn.textContent = 'Error loading articles';
+                loadMoreBtn.disabled = false;
+            }
+        }
+        
+        function createArticleElement(article) {
+            const articleCard = document.createElement('article');
+            articleCard.className = 'article-card';
+            articleCard.dataset.date = article.publishedAt;
+            articleCard.dataset.title = article.title;
+            
+            articleCard.innerHTML = `
+                ${article.featuredImage ? `
+                    <img src="${article.featuredImage.optimizedUrl}" 
+                         alt="${article.featuredImage.alt}"
+                         class="article-image"
+                         loading="lazy">
+                ` : ''}
+                <div class="article-content">
+                    <h3 class="article-title">
+                        <a href="${article.url}">${article.title}</a>
+                    </h3>
+                    <p class="article-excerpt">${article.excerpt || ''}</p>
+                    <div class="article-meta">
+                        <span class="article-date">${new Date(article.publishedAt).toLocaleDateString()}</span>
+                        <span class="reading-time">${article.readingTime}</span>
+                    </div>
+                </div>
+            `;
+            
+            return articleCard;
+        }
+    </script>
+    
+    <!-- Breadcrumb Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "{{siteUrl}}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "{{categoryTitle}}"
+            }
+        ]
+    }
+    </script>
+</body>
+</html>

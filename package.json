@@ -1,0 +1,44 @@
+{
+  "name": "16score-static-generator",
+  "version": "1.2.0",
+  "description": "Serverless static HTML generator with version control for 16Score gaming news platform",
+  "main": "dist/handlers/staticGenerator.js",
+  "scripts": {
+    "build": "tsc && cp -r src/templates dist/",
+    "dev": "sls offline",
+    "deploy": "npm run build && sls deploy",
+    "print": "sls print",
+    "package": "npm run build && sls package",
+    "test": "npm run build && node scripts/test-deployment.js",
+    "logs": "sls logs -f staticGenerator --tail",
+    "clean": "rm -rf dist node_modules",
+    "setup": "./scripts/setup-aws-resources.sh"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudfront": "^3.450.0",
+    "@aws-sdk/client-dynamodb": "^3.450.0",
+    "@aws-sdk/client-s3": "^3.450.0",
+    "@aws-sdk/lib-dynamodb": "^3.450.0",
+    "handlebars": "^4.7.8",
+    "slugify": "^1.6.6"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.126",
+    "@types/handlebars": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "serverless": "^4.19.1",
+    "serverless-offline": "^14.4.0",
+    "typescript": "^5.2.2"
+  },
+  "keywords": [
+    "serverless",
+    "aws",
+    "lambda",
+    "static-site-generator",
+    "gaming-news",
+    "16score",
+    "version-control"
+  ],
+  "author": "16Score Team",
+  "license": "MIT"
+}

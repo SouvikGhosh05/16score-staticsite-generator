@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>{{seo.title}}</title>
+    <meta name="description" content="{{seo.description}}">
+    <meta name="keywords" content="{{seo.keywords}}">
+    <link rel="canonical" href="{{seo.canonicalUrl}}">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="{{seo.ogTitle}}">
+    <meta property="og:description" content="{{seo.ogDescription}}">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="{{seo.ogUrl}}">
+    {{#if seo.ogImage}}
+    <meta property="og:image" content="{{seo.ogImage}}">
+    {{/if}}
+    <meta property="og:site_name" content="{{site.name}}">
+    
+    <!-- Twitter Card Tags -->
+    <meta name="twitter:card" content="{{seo.twitterCard}}">
+    <meta name="twitter:title" content="{{seo.twitterTitle}}">
+    <meta name="twitter:description" content="{{seo.twitterDescription}}">
+    {{#if seo.twitterImage}}
+    <meta name="twitter:image" content="{{seo.twitterImage}}">
+    {{/if}}
+    <meta name="twitter:site" content="{{site.twitterHandle}}">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {{{seo.structuredData}}}
+    </script>
+    
+    <!-- Favicon and App Icons -->
+    <link rel="icon" type="image/x-icon" href="{{cdnUrl 'favicon.ico'}}" onerror="this.remove()">
+    <link rel="apple-touch-icon" href="{{cdnUrl 'icons/apple-touch-icon.png'}}" onerror="this.remove()">
+    <link rel="manifest" href="{{cdnUrl 'manifest.json'}}" onerror="this.remove()">
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://{{site.cdnDomain}}">
+    <link rel="dns-prefetch" href="https://{{site.cdnDomain}}">
+    
+    <!-- Critical CSS (inline for performance) -->
+    <style>
+        /* Critical CSS for above-the-fold content */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff6b35;
+            text-decoration: none;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        nav a:hover {
+            color: #ff6b35;
+        }
+        
+        .article-header {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            margin-bottom: 2rem;
+        }
+        
+        .article-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        
+        .article-meta {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .article-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+        
+        .featured-image {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .article-title { font-size: 1.8rem; }
+            .article-meta { flex-direction: column; gap: 0.5rem; }
+            nav ul { display: none; }
+        }
+    </style>
+    
+    <!-- Load non-critical CSS asynchronously -->
+    <link rel="preload" href="{{cdnUrl 'css/main.css'}}" as="style" onload="this.onload=null;this.rel='stylesheet'" onerror="this.remove()">
+    <noscript><link rel="stylesheet" href="{{cdnUrl 'css/main.css'}}" onerror="this.remove()"></noscript>
+    
+    <!-- Google Analytics -->
+    {{#ifEquals config.stage 'prod'}}
+    <!-- Add your Google Analytics code here -->
+    {{/ifEquals}}
+</head>
+<body>
+    {{>header}}
+    
+    <main>
+        <!-- Article Header -->
+        <div class="article-header">
+            <div class="container">
+                <div class="breadcrumbs">
+                    <a href="{{siteUrl}}">Home</a>
+                    <span>›</span>
+                    <a href="{{siteUrl article.category}}">{{categoryDisplayName article.category}}</a>
+                    <span>›</span>
+                    <span>{{article.title}}</span>
+                </div>
+                
+                <h1 class="article-title">{{article.title}}</h1>
+                
+                <div class="article-meta">
+                    <span class="category">{{categoryDisplayName article.category}}</span>
+                    <span class="date">{{formatDate article.publishedAt 'long'}}</span>
+                    <span class="reading-time">{{readingTime article.content}}</span>
+                    {{#if article.lastEditedBy}}
+                    <span class="author">By {{article.lastEditedBy}}</span>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Article Content -->
+        <article class="article-content">
+            <div class="container">
+                {{#if article.featuredImage}}
+                <div class="featured-image-container">
+                    <img 
+                        src="{{article.featuredImage.optimizedUrl}}" 
+                        alt="{{article.featuredImage.alt}}"
+                        class="featured-image"
+                        width="{{article.featuredImage.width}}"
+                        height="{{article.featuredImage.height}}"
+                        loading="eager">
+                </div>
+                {{/if}}
+                
+                {{#if article.excerpt}}
+                <div class="article-excerpt">
+                    <p><strong>{{article.excerpt}}</strong></p>
+                </div>
+                {{/if}}
+                
+                <div class="article-body">
+                    {{{article.content}}}
+                </div>
+                
+                <!-- Article Footer -->
+                <footer class="article-footer">
+                    <div class="article-tags">
+                        {{#if article.keywords}}
+                        <h4>Tags:</h4>
+                        <div class="tags-list">
+                            {{#each article.keywords}}
+                            <span class="tag">{{this}}</span>
+                            {{/each}}
+                        </div>
+                        {{/if}}
+                    </div>
+                    
+                    <div class="article-share">
+                        <h4>Share this article:</h4>
+                        <div class="share-buttons">
+                            <a href="https://twitter.com/intent/tweet?text={{seo.twitterTitle}}&url={{seo.canonicalUrl}}" 
+                               target="_blank" rel="noopener" class="share-button twitter">
+                                Twitter
+                            </a>
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{seo.canonicalUrl}}" 
+                               target="_blank" rel="noopener" class="share-button facebook">
+                                Facebook
+                            </a>
+                            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{seo.canonicalUrl}}" 
+                               target="_blank" rel="noopener" class="share-button linkedin">
+                                LinkedIn
+                            </a>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </article>
+        
+        <!-- Related Articles -->
+        {{#if relatedArticles}}
+        <section class="related-articles">
+            <div class="container">
+                <h3>More {{categoryDisplayName article.category}} News</h3>
+                <div class="related-grid">
+                    {{#each relatedArticles}}
+                    <article class="related-article">
+                        <a href="{{this.url}}" class="related-link">
+                            {{#if this.featuredImage}}
+                            <img src="{{this.featuredImage.thumbnailUrl}}"
+                                 alt="{{this.featuredImage.alt}}"
+                                 class="related-image"
+                                 loading="lazy">
+                            {{/if}}
+                            <h4>{{this.title}}</h4>
+                            <p>{{this.excerpt}}</p>
+                            <span class="related-date">{{formatDate this.publishedAt 'short'}}</span>
+                        </a>
+                    </article>
+                    {{/each}}
+                </div>
+            </div>
+        </section>
+        {{/if}}
+    </main>
+    
+    {{>footer}}
+    
+    <!-- Progressive Image Loading Script -->
+    <script>
+        // Progressive image loading for content images
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('img[data-src]');
+            
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            img.src = img.dataset.src;
+                            img.classList.remove('lazy');
+                            imageObserver.unobserve(img);
+                        }
+                    });
+                });
+                
+                images.forEach(img => imageObserver.observe(img));
+            } else {
+                // Fallback for browsers without IntersectionObserver
+                images.forEach(img => {
+                    img.src = img.dataset.src;
+                    img.classList.remove('lazy');
+                });
+            }
+        });
+    </script>
+    
+    <!-- Schema.org JSON-LD for better SEO -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "{{siteUrl}}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "{{categoryDisplayName article.category}}",
+                "item": "{{siteUrl article.category}}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "{{article.title}}"
+            }
+        ]
+    }
+    </script>
+</body>
+</html>
